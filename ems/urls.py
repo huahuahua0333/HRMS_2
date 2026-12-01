@@ -16,7 +16,6 @@ from app01.views import salary
 from app01.views import notice
 from app01.views import dashboard
 from app01.views import ai
-from app01.views import order, chart, upload, city
 
 urlpatterns = [
     path('django-admin/', django_admin.site.urls),
@@ -94,31 +93,5 @@ urlpatterns = [
 
     # 角色权限演示
     path('roles_demo/', dashboard.roles_demo, name='roles_demo'),
-
-    # 订单管理（Ajax 示例）
-    path('order/list/', order.order_list, name='order_list'),
-    path('order/add/', order.order_add, name='order_add'),
-    path('order/delete/', order.order_delete, name='order_delete'),
-    path('order/detail/', order.order_detail, name='order_detail'),
-    path('order/edit/', order.order_edit, name='order_edit'),
-
-    # 数据统计（ECharts / Highcharts 示例）
-    path('chart/list/', chart.chart_list, name='chart_list'),
-    path('chart/bar/', chart.chart_bar, name='chart_bar'),
-    path('chart/pie/', chart.chart_pie, name='chart_pie'),
-    path('chart/line/', chart.chart_line, name='chart_line'),
-    path('chart/highcharts/', chart.highcharts, name='chart_highcharts'),
-
-    # 城市列表（FileField + MEDIA 示例）
-    path('city/list/', city.city_list, name='city_list'),
-    path('city/add/', city.city_add, name='city_add'),
-
-    # 文件上传（原始 / Form / ModelForm 示例）
-    path('upload/list/', upload.upload_list, name='upload_list'),
-    path('upload/form/', upload.upload_form, name='upload_form'),
-    path('upload/modal/form/', upload.upload_modal_form, name='upload_modal_form'),
-
-    # 头像本地预览示例
-    path('tt/', upload.tt, name='tt_preview'),
 
 ]

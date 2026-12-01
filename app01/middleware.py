@@ -120,6 +120,12 @@ class AuthMiddleware(MiddlewareMixin):
         if current_url.startswith("/admin/"):
             return redirect("/notice/list/")  # 跳到公告页
 
+        # 教程示例模块（订单 / 图表 / 上传 / 城市 / 头像预览）仅超级管理员可见
+        demo_prefixes = ["/order/", "/chart/", "/city/", "/upload/", "/tt/"]
+        for prefix in demo_prefixes:
+            if current_url.startswith(prefix):
+                return redirect("/notice/list/")
+
         # 如果是普通员工，只能看，不能改
         if request.is_employee:
             # 普通员工不能访问的写操作URL（新增、修改、删除）

@@ -1,6 +1,6 @@
 # 企业员工管理系统（HRMS）
 
-基于 **Django 4.2 + MySQL + Bootstrap 3 + ECharts** 的企业员工管理系统，围绕“部门—员工—管理员—考勤—薪资—公告—任务”这条主线，构建了一套包含组织架构、人事档案、考勤薪资、公告任务、RBAC 三级权限、数据可视化与 AI 智能助手在内的完整后台管理闭环。本项目既可作为 Web 课程设计与毕业答辩的参考蓝本，也适合作为 Django 从入门到二次开发的实战范例。
+基于 **Django 4.2 + MySQL + Bootstrap 3 + ECharts** 的企业员工管理系统，围绕“部门—员工—管理员—考勤—薪资—公告—任务”这条主线，构建了一套包含组织架构、人事档案、考勤薪资、公告任务、RBAC 三级权限、数据可视化与 AI 智能助手在内的完整后台管理闭环；并附带订单 Ajax 增删改查、折线/柱状/饼图与 Highcharts 图表、三种文件上传方式、城市 FileField 媒体管理等 Django 演示模块。本项目既可作为 Web 课程设计与毕业答辩的参考蓝本，也适合作为 Django 从入门到二次开发的实战范例。
 
 ---
 
@@ -117,6 +117,13 @@
 
 仪表盘页面通过后端聚合接口返回 JSON，前端用 ECharts 渲染部门人数分布、薪资趋势、考勤状态统计等图表；所有数据接口同样遵循角色数据权限过滤规则。
 
+### 12. 附加演示模块
+
+- **订单管理（Ajax 增删改查）**：订单号由后端按“时间戳 + 4 位随机数”生成，管理员绑定当前登录人，二者通过 ModelForm 的 `exclude` 排除在表单之外；列表分页展示，新建与编辑共用模态框，编辑先请求详情回填，删除前弹出确认框，校验错误定位到对应字段。
+- **图表演示页面**：折线图（业绩趋势）、柱状图（业绩汇总）、饼图（部门占比）三种常用图表；后端只返回 JSON 数据，前端填入 ECharts 配置项渲染，数据与展示解耦。Highcharts 页面优先走 CDN，不可用时自动回退本地 ECharts 渲染同一份数据。
+- **三种文件上传方式**：原始方式从 `request.FILES` 取文件并 `chunks()` 分块写盘；普通 Form 由视图手动落盘、数据库存相对路径；ModelForm + FileField 自动保存到 `upload_to` 子目录。另有 FileReader 浏览器本地头像预览示例。
+- **城市列表（FileField + MEDIA）**：FileField 在数据库存相对路径，真实文件放在 `MEDIA_ROOT` 下，开发环境通过 `re_path` + `static.serve` 暴露媒体访问，列表以缩略图展示 Logo。
+
 ## 四、数据模型设计
 
 | 模型 | 说明 | 主要字段 / 关系 |
@@ -131,6 +138,10 @@
 | Notice | 公告 | 标题、正文、发布人、发布时间、是否置顶 |
 | Task | 任务 | 级别、标题、详情、负责人（外键员工）、状态 |
 | Policy | 公司制度 | 标题、类别、正文、是否启用、录入时间 |
+| Order | 订单（演示） | 订单号、名称、价格、状态（待支付/已支付）；外键归属管理员 |
+| Boss | 老板（演示） | 姓名、年龄、头像路径（CharField，手动落盘） |
+| City | 城市（演示） | 名称、人口、Logo（FileField，自动保存到 city/ 目录） |
+| XX | 头像预览（演示） | 名称、头像（FileField，自动保存到 avatar/ 目录） |
 
 ## 五、目录结构
 
@@ -163,7 +174,11 @@ ems2/
 │       ├── notice.py           # 公告
 │       ├── task.py             # 任务工作流
 │       ├── ai.py               # AI 助手与公告/JD 生成
-│       └── dashboard.py        # 仪表盘图表接口
+│       ├── dashboard.py        # 仪表盘图表接口
+│       ├── order.py            # 订单 Ajax 增删改查演示
+│       ├── chart.py            # ECharts / Highcharts 图表演示接口
+│       ├── upload.py           # 三种文件上传方式演示
+│       └── city.py             # 城市列表 FileField 演示
 ├── templates/                 # 模板（layout 继承 + 各业务页面）
 ├── static/                    # 本地静态资源（css/js/插件/echarts/日期控件）
 ├── media/                     # 上传文件目录（不纳入版本库，仅保留默认头像）
@@ -248,6 +263,11 @@ python manage.py runserver 0.0.0.0:8000
 | `/task/list/`、`/task/ajax/`、`/<id>/complete/`、`/approve/`、`/archive/` | 任务工作流 |
 | `/ai/assistant/`、`/ai/assistant/chat/`、`/ai/jd/`、`/notice/ai_generate/` | AI 助手与生成 |
 | `/dashboard/`、`/dashboard/overview/`、`/department_data/`、`/salary_trend/`、`/attendance_stats/` | 仪表盘图表 |
+| `/order/list/`、`/order/add/`、`/order/delete/`、`/order/detail/`、`/order/edit/` | 订单 Ajax 增删改查演示 |
+| `/chart/list/`、`/chart/bar/`、`/chart/pie/`、`/chart/line/`、`/chart/highcharts/` | 图表演示页面与数据接口 |
+| `/city/list/`、`/city/add/` | 城市列表与新建城市 |
+| `/upload/list/`、`/upload/form/`、`/upload/modal/form/` | 原始 / Form / ModelForm 上传演示 |
+| `/tt/` | 头像本地 FileReader 预览演示 |
 
 ## 八、权限体系说明
 
@@ -263,9 +283,9 @@ python manage.py runserver 0.0.0.0:8000
 - **通用分页**：`Pagination` 组件接收请求与查询集，自动计算总条数、总页数并切片（QuerySet 切片翻译为 SQL 的 `LIMIT/OFFSET`），同时保留搜索条件生成页码 HTML。
 - **表单样式混入**：`BootStrap` 混入类统一为字段加 `form-control` 与 placeholder；`bootstrap_exclude_fields` 列表中的文件上传字段保留原生外观。`BootStrapForm` 与 `BootStrapModelForm` 分别供普通表单与 ModelForm 复用。
 - **ORM 优化**：部门、员工、任务等列表查询使用 `select_related` / `prefetch_related` 预加载关联对象，避免循环中的 N+1 查询。
-- **文件上传与媒体管理**：员工头像通过 ImageField 经 ModelForm 自动保存到 `MEDIA_ROOT`，数据库只存相对路径；开发环境通过静态服务路由暴露媒体文件。
-- **Ajax 与 JSON 接口**：页面不跳转、只局部更新，前端发请求、后端返回 JSON；任务新建等操作通过局部提交完成，校验错误定位到字段。
-- **前后端图表解耦**：后端只出 JSON 数据，前端负责图表渲染；更换图表类型不影响后端接口。
+- **文件上传与媒体管理**：员工头像通过 ImageField 经 ModelForm 自动保存到 `MEDIA_ROOT`，数据库只存相对路径；演示模块覆盖原始分块写盘、普通 Form 手动落盘、ModelForm FileField 自动保存三种方式；开发环境通过静态服务路由暴露媒体文件。
+- **Ajax 与 JSON 接口**：页面不跳转、只局部更新，前端发请求、后端返回 JSON；订单模块通过模态框完成新建、编辑回填与删除确认，任务新建等操作同样局部提交，校验错误定位到字段。
+- **前后端图表解耦**：后端只出 JSON 数据，前端负责图表渲染；更换图表类型或图表库不影响后端接口。
 - **安全加固**：安全响应头（禁止 MIME 嗅探、XSS 过滤、点击劫持防护）、HttpOnly 会话 Cookie、会话有效期限制、密码 MD5 存储；敏感密钥不进入代码库。
 - **日志**：按级别输出到控制台与轮转文件，AI 与接口异常均有 WARNING 级记录，便于排查问题。
 

@@ -88,6 +88,12 @@
 
             {% if request.is_super_admin %}
             <li><a href="/admin/list/"><span class="glyphicon glyphicon-cog"></span><span>管理员</span></a></li>
+            <li><a href="/order/list/"><span class="glyphicon glyphicon-shopping-cart"></span><span>订单管理</span></a></li>
+            <li><a href="/chart/list/"><span class="glyphicon glyphicon-stats"></span><span>图表示例(ECharts)</span></a></li>
+            <li><a href="/chart/highcharts/"><span class="glyphicon glyphicon-signal"></span><span>Highcharts</span></a></li>
+            <li><a href="/upload/form/"><span class="glyphicon glyphicon-upload"></span><span>Form上传</span></a></li>
+            <li><a href="/upload/modal/form/"><span class="glyphicon glyphicon-open"></span><span>ModalForm上传</span></a></li>
+            <li><a href="/city/list/"><span class="glyphicon glyphicon-map-marker"></span><span>城市列表</span></a></li>
             {% endif %}
         </ul>
 

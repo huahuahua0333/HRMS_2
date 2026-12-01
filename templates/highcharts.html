@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Highcharts - HRMS{% endblock %}
+{% block page_title %}Highcharts 示例（CDN / 离线回退）{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="panel panel-default">
+        <div class="panel-heading">各部门预算占比（Highcharts / ECharts 回退）</div>
+        <div class="panel-body">
+            <div id="hcBox" style="width: 100%;height: 400px;"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<!-- 本地 ECharts 作为离线兜底 -->
+<script src="{% static 'plugins/echarts/echarts.min.js' %}"></script>
+<!-- Highcharts CDN；加载失败时由下方脚本自动回退到本地 ECharts -->
+<script src="//cdn.highcharts.com.cn/highcharts/highcharts.js"></script>
+<script type="text/javascript">
+    // 同一份演示数据
+    var chartData = [
+        {name: 'IT部门', y: 2048},
+        {name: '运营', y: 1735},
+        {name: '新媒体', y: 580}
+    ];
+
+    function renderWithECharts() {
+        var chart = echarts.init(document.getElementById('hcBox'));
+        chart.setOption({
+            title: {text: '部门预算占比', left: 'center'},
+            tooltip: {trigger: 'item'},
+            legend: {bottom: 0},
+            series: [{
+                name: '预算',
+                type: 'pie',
+                radius: '50%',
+                data: chartData.map(function (d) { return {name: d.name, value: d.y}; })
+            }]
+        });
+    }
+
+    $(function () {
+        if (typeof Highcharts !== 'undefined') {
+            Highcharts.chart('hcBox', {
+                title: {text: '部门预算占比'},
+                tooltip: {pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'},
+                plotOptions: {pie: {allowPointSelect: true, cursor: 'pointer'}},
+                series: [{name: '预算', colorByPoint: true, data: chartData}]
+            });
+        } else {
+            // CDN 不可用：回退本地 ECharts
+            renderWithECharts();
+        }
+    });
+</script>
+{% endblock %}

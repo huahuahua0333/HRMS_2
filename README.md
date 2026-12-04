@@ -196,8 +196,8 @@ ems2/
 ### 2. 拉取代码并安装依赖
 
 ```bash
-git clone https://github.com/huahuahua0333/HRMS_2.git
-cd HRMS_2
+git clone https://github.com/huahuahua0333/ems_2.git
+cd ems_2
 pip install -r requirements.txt
 ```
 
